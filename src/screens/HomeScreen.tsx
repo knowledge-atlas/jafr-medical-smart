@@ -143,6 +143,21 @@ export default function HomeScreen({ navigation }: any) {
         </TouchableOpacity>
       </View>
 
+      {/* ═══ المساعد الذكي ═══ */}
+      <TouchableOpacity
+        style={styles.assistantBtn}
+        onPress={() => navigation.navigate('Assistant')}
+        accessibilityRole="button"
+        accessibilityLabel="المساعد الذكي"
+      >
+        <Text style={styles.assistantIcon}>🤖</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.assistantTitle}>المساعد الذكي</Text>
+          <Text style={styles.assistantSubtitle}>اسأل بحرية عن تحليلك أو عن علم الجفر</Text>
+        </View>
+        <Text style={styles.assistantArrow}>‹</Text>
+      </TouchableOpacity>
+
       {/* ═══ آخر التقارير ═══ */}
       {recent.length > 0 && (
         <View style={styles.section}>
@@ -241,6 +256,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#27ae60', padding: 16, borderRadius: 12, alignItems: 'center',
   },
   primaryBtnText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+
+  assistantBtn: {
+    flexDirection: 'row-reverse', alignItems: 'center', gap: 12,
+    backgroundColor: '#1a3b5d', borderRadius: 14, padding: 14, marginBottom: 16,
+    borderWidth: 1, borderColor: '#d4af37',
+  },
+  assistantIcon: { fontSize: 28 },
+  assistantTitle: { color: '#d4af37', fontSize: 15, fontWeight: 'bold', textAlign: 'right', writingDirection: 'rtl' },
+  assistantSubtitle: { color: '#9fb0c3', fontSize: 12, marginTop: 2, textAlign: 'right', writingDirection: 'rtl' },
+  assistantArrow: { color: '#d4af37', fontSize: 22, fontWeight: 'bold' },
 
   section: { marginBottom: 16 },
   sectionHeader: {
