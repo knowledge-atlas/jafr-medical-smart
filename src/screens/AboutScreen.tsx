@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_DISCLOSURE_LONG, getAIStatus } from '../services/AIIntegration';
+import { HeroTagline, FourFields } from '../components/MarketingBlocks';
 
 export default function AboutScreen({ navigation }: any) {
   const [aiOn, setAiOn] = useState(false);
@@ -19,6 +20,10 @@ export default function AboutScreen({ navigation }: any) {
         <Text style={styles.heroVersion}>الإصدار 1.0.0</Text>
         <Text style={styles.heroTagline}>مرآة للتأمل الذاتي، لا قاضٍ</Text>
       </View>
+
+      <HeroTagline showSupport />
+      <View style={{ height: 16 }} />
+      <FourFields />
 
       {/* بطاقة المطور */}
       <View style={styles.devCard}>

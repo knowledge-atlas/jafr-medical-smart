@@ -8,6 +8,7 @@ import { reportsStorage, SavedReport } from '../storage/reportsStorage';
 import { analyzeName } from '../application/di';
 import { freeTrial } from '../monetization/freeTrial';
 import { ContextMode } from '../ai/ContextAwarePrompter';
+import { HeroTagline, FourFields, AudienceSection, DailyCuriosity } from '../components/MarketingBlocks';
 
 const MODES: Array<{ id: ContextMode; label: string; icon: string }> = [
   { id: 'personal', label: 'شخصي', icon: '🧠' },
@@ -89,7 +90,7 @@ export default function HomeScreen({ navigation }: any) {
       <View style={styles.hero}>
         <Text style={styles.heroEmoji}>🪞</Text>
         <Text style={styles.heroTitle}>الجفر التراثي الذكي</Text>
-        <Text style={styles.heroSubtitle}>الجفر التراثي الذكي · v1.0.0</Text>
+        <HeroTagline />
       </View>
 
       {/* ═══ Dashboard مصغّر ═══ */}
@@ -213,6 +214,10 @@ export default function HomeScreen({ navigation }: any) {
           <Text style={styles.shortcutLabel}>الإعدادات</Text>
         </TouchableOpacity>
       </View>
+
+      <DailyCuriosity />
+      <FourFields />
+      <AudienceSection onCompare={() => navigation.navigate('Compare')} />
 
       <Text style={styles.footer}>© 2026 — الجفر التراثي الذكي</Text>
     </ScrollView>
