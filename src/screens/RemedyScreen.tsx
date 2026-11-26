@@ -4,7 +4,7 @@ import {
   View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet,
   Alert,
 } from 'react-native';
-import Markdown from 'react-native-markdown-display';
+import { EnrichedMarkdownText } from '../utils/MarkdownMock';
 import { RemedyTracker, Remedy, RemedyLogEntry } from '../products/RemedyTracker';
 
 export default function RemedyScreen({ route }: any) {
@@ -106,7 +106,7 @@ export default function RemedyScreen({ route }: any) {
 
       {report && (
         <View style={styles.resultBox}>
-          <Markdown style={mdStyles}>{report.markdown}</Markdown>
+          <EnrichedMarkdownText markdown={report.markdown} />
         </View>
       )}
     </ScrollView>

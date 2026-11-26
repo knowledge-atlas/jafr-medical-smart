@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, StyleSheet,
 } from 'react-native';
-import Markdown from 'react-native-markdown-display';
+import { EnrichedMarkdownText } from '../utils/MarkdownMock';
 import { temporalAnalyzer } from '../domain/services/TemporalAnalyzer';
 
 export default function TemporalScreen({ route }: any) {
@@ -50,7 +50,7 @@ export default function TemporalScreen({ route }: any) {
       {result && (
         <View>
           <View style={styles.summaryBox}>
-            <Markdown style={mdStyles}>{result.summary}</Markdown>
+            <EnrichedMarkdownText markdown={result.summary} />
           </View>
 
           {result.calendar && result.calendar.length > 0 && (

@@ -428,7 +428,7 @@ export class DeepDiveReport {
       items.push('**😢 حساسية جارحة** — التأثر بالكلمات أكثر من اللازم.');
     }
     if (L.root) {
-      items.push(`**🌱 تحدي الجذر ${L.root}** — قد يتطلب وعياً بنقاط انهياره.`);
+      items.push(`**🌱 تحدي ${humanizeLayer(L.root, 'root')}** — قد يتطلب وعياً بنقاط انهياره.`);
     }
     return items.length > 0 ? items.map((x) => `- ${x}`).join('\n') : '- لا توجد تحديات مرصودة.';
   }

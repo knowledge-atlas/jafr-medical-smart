@@ -201,7 +201,7 @@ export default function ReportScreen({ route, navigation }: any) {
 
         {/* Markdown Report */}
         {text ? (
-          <View style={{ direction: 'rtl' as const }}>
+          <View>
             <EnrichedMarkdownText flavor="github" markdown={text} markdownStyle={markdownStyles}  selectionColor="rgba(212, 175, 55, 0.3)"/>
           </View>
         ) : (

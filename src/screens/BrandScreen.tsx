@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet,
   ActivityIndicator, Alert,
 } from 'react-native';
-import Markdown from 'react-native-markdown-display';
+import { EnrichedMarkdownText } from '../utils/MarkdownMock';
 import { BrandDiagnostic } from '../products/BrandDiagnostic';
 import { analyzeName } from '../application/di';
 
@@ -63,7 +63,7 @@ export default function BrandScreen({ route }: any) {
 
       {result && (
         <View style={styles.resultBox}>
-          <Markdown style={mdStyles}>{result.markdown}</Markdown>
+          <EnrichedMarkdownText markdown={result.markdown} />
         </View>
       )}
     </ScrollView>

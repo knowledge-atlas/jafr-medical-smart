@@ -2,6 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ReportBlock } from '../../utils/reportBlocksParser';
 import ProvenanceBadge from './ProvenanceBadge';
+import RichText from './RichText';
+import { humanizeIds } from '../../utils/displayText';
 import type { EvidenceLevel } from '../../domain/provenance/types';
 
 // ═══════════════════════════════════════════════════════════
@@ -9,7 +11,7 @@ import type { EvidenceLevel } from '../../domain/provenance/types';
 // ═══════════════════════════════════════════════════════════
 function stripMd(text: string): string {
   if (!text) return '';
-  return text
+  return humanizeIds(text)
     .replace(/\*\*(.+?)\*\*/g, '$1')   // **bold** → bold
     .replace(/\*(.+?)\*/g, '$1')          // *italic* → italic
     .replace(/__(.+?)__/g, '$1')
@@ -72,7 +74,7 @@ function SubheadingBlock({ block }: { block: Extract<ReportBlock, { type: 'subhe
 function ParagraphBlock({ block }: { block: Extract<ReportBlock, { type: 'paragraph' }> }) {
   return (
     <View style={styles.paragraphWrapper}>
-      <Text style={styles.paragraph}>{stripMd(block.text)}</Text>
+      <RichText text={block.text} style={styles.paragraph} />
     </View>
   );
 }
@@ -108,7 +110,7 @@ function TableBlock({ block }: { block: Extract<ReportBlock, { type: 'table' }> 
           >
             {row.map((cell, ci) => (
               <View key={ci} style={[styles.tableCell, { flex: getFlex(ci) }]}>
-                <Text style={styles.tableCellText}>{stripMd(cell)}</Text>
+                <RichText text={cell} style={styles.tableCellText} />
               </View>
             ))}
           </View>
@@ -123,7 +125,7 @@ function BoxBlock({ block }: { block: Extract<ReportBlock, { type: 'box' }> }) {
     <View style={styles.box}>
       {block.title && (
         <View style={styles.boxHeader}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, flex: 1 }}>
             {(block as any).evidenceLevel ? (
               <ProvenanceBadge level={(block as any).evidenceLevel as EvidenceLevel} compact />
             ) : null}
@@ -136,10 +138,10 @@ function BoxBlock({ block }: { block: Extract<ReportBlock, { type: 'box' }> }) {
           {key ? (
             <>
               <Text style={styles.boxKey}>{stripMd(key)}</Text>
-              <Text style={styles.boxValue}>{stripMd(value)}</Text>
+              <RichText text={value} style={styles.boxValue} />
             </>
           ) : (
-            <Text style={styles.boxValueFull}>{stripMd(value)}</Text>
+            <RichText text={value} style={styles.boxValueFull} />
           )}
         </View>
       ))}
@@ -151,7 +153,7 @@ function QuoteBlock({ block }: { block: Extract<ReportBlock, { type: 'quote' }> 
   return (
     <View style={styles.quote}>
       <View style={styles.quoteBar} />
-      <Text style={styles.quoteText}>{stripMd(block.text)}</Text>
+      <RichText text={block.text} style={styles.quoteText} />
     </View>
   );
 }
@@ -162,7 +164,7 @@ function BulletsBlock({ block }: { block: Extract<ReportBlock, { type: 'bullets'
       {block.items.map((item, i) => (
         <View key={i} style={styles.bulletRow}>
           <View style={styles.bulletDot} />
-          <Text style={styles.bulletText}>{stripMd(item)}</Text>
+          <RichText text={item} style={styles.bulletText} />
         </View>
       ))}
     </View>
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
   // Subheading
   subheadingWrapper: {
     marginTop: 14, marginBottom: 6,
-    flexDirection: 'row', alignItems: 'center', width: '100%',
+    flexDirection: 'row-reverse', alignItems: 'center', width: '100%',
   },
   subheadingAccent: {
     width: 4, height: 22, backgroundColor: '#d4af37',
@@ -229,7 +231,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden', backgroundColor: '#0a1628', width: '100%',
   },
   tableRow: {
-    flexDirection: 'row',      // ← row-reverse ثابت
+    flexDirection: 'row-reverse',
     borderBottomWidth: 1, borderBottomColor: '#2c5070', alignItems: 'stretch',
   },
   tableRowAlternate: { backgroundColor: '#0f2438' },
@@ -263,7 +265,7 @@ const styles = StyleSheet.create({
     textAlign: 'right', writingDirection: 'rtl',
   },
   boxRow: {
-    flexDirection: 'row',      // ← row-reverse
+    flexDirection: 'row-reverse',
     paddingVertical: 8, paddingHorizontal: 12,
     borderBottomWidth: 1, borderBottomColor: '#2c5070',
   },
@@ -283,7 +285,7 @@ const styles = StyleSheet.create({
 
   // Quote
   quote: {
-    flexDirection: 'row',      // ← row-reverse
+    flexDirection: 'row-reverse',
     marginVertical: 10, backgroundColor: '#1a3b5d',
     borderRadius: 8, overflow: 'hidden', width: '100%',
   },
@@ -297,7 +299,7 @@ const styles = StyleSheet.create({
   // Bullets
   bulletsWrapper: { marginVertical: 8 },
   bulletRow: {
-    flexDirection: 'row',      // ← row-reverse
+    flexDirection: 'row-reverse',
     alignItems: 'flex-start', marginVertical: 6,
     paddingHorizontal: 4, width: '100%',
   },

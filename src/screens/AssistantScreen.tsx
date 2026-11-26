@@ -10,6 +10,7 @@ import { askLiveAssistant } from '../ai/LiveAssistant';
 import { chatMemory } from '../ai/ChatMemory';
 import { buildContextSummary } from '../ai/buildContextSummary';
 import { analytics } from '../utils/analytics';
+import { EnrichedMarkdownText } from '../utils/MarkdownMock';
 
 interface Message {
   id: string;
@@ -217,9 +218,11 @@ export default function AssistantScreen() {
                 </TouchableOpacity>
               </View>
             )}
-            <Text style={[styles.bubbleText, msg.role === 'user' ? styles.userText : styles.aiText]}>
-              {msg.text}
-            </Text>
+            {msg.role === 'assistant' ? (
+              <EnrichedMarkdownText markdown={msg.text} />
+            ) : (
+              <Text style={[styles.bubbleText, styles.userText]}>{msg.text}</Text>
+            )}
           </View>
         ))}
 
@@ -271,7 +274,7 @@ const styles = StyleSheet.create({
 
   bubble: { maxWidth: '94%', marginVertical: 6, padding: 12, borderRadius: 12 },
   userBubble: { alignSelf: 'flex-end', backgroundColor: '#1abc9c' },
-  aiBubble: { alignSelf: 'flex-start', backgroundColor: '#1a3b5d', borderWidth: 1, borderColor: '#2c5070' },
+  aiBubble: { alignSelf: 'stretch', backgroundColor: '#1a3b5d', borderWidth: 1, borderColor: '#2c5070' },
   bubbleText: { fontSize: 14, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl' },
   userText: { color: '#fff' },
   aiText: { color: '#e8e8e8' },
