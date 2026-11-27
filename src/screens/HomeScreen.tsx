@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet,
   Alert,
@@ -8,7 +8,8 @@ import { reportsStorage, SavedReport } from '../storage/reportsStorage';
 import { analyzeName } from '../application/di';
 import { freeTrial } from '../monetization/freeTrial';
 import { ContextMode } from '../ai/ContextAwarePrompter';
-import { HeroTagline, FourFields, AudienceSection, DailyCuriosity } from '../components/MarketingBlocks';
+import { BrandHero, TeaserLine, LensGrid, AudienceCard, BrandFooter } from '../components/brand/BrandBlocks';
+import { Lens, LENS_TITLE } from '../brand/marketing';
 
 const MODES: Array<{ id: ContextMode; label: string; icon: string }> = [
   { id: 'personal', label: 'شخصي', icon: '🧠' },
@@ -22,6 +23,8 @@ export default function HomeScreen({ navigation }: any) {
   const [mode, setMode] = useState<ContextMode>('personal');
   const [recent, setRecent] = useState<SavedReport[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [lens, setLens] = useState<string | null>(null);
+  const inputRef = useRef<TextInput>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -70,6 +73,23 @@ export default function HomeScreen({ navigation }: any) {
     });
   };
 
+  /** اختيار قسم من الأقسام الأربعة: إمّا ضبط سياق القراءة أو الانتقال لوظيفة موجودة */
+  const onLensSelect = (l: Lens) => {
+    if (l.target.kind === 'screen') {
+      navigation.navigate(l.target.screen);
+      return;
+    }
+    setMode(l.target.mode);
+    setLens(l.id);
+    inputRef.current?.focus();
+  };
+
+  const onAudienceStart = (aud: 'individuals' | 'organizations') => {
+    setMode(aud === 'organizations' ? 'professional' : 'personal');
+    setLens(null);
+    inputRef.current?.focus();
+  };
+
   const openRecent = (report: SavedReport) => {
     const analysis = analyzeName.execute({ name: report.name });
     if (analysis.status !== 'full') {
@@ -87,11 +107,7 @@ export default function HomeScreen({ navigation }: any) {
     <ScrollView contentContainerStyle={styles.container}>
 
       {/* ═══ Hero ═══ */}
-      <View style={styles.hero}>
-        <Text style={styles.heroEmoji}>🪞</Text>
-        <Text style={styles.heroTitle}>الجفر التراثي الذكي</Text>
-        <HeroTagline />
-      </View>
+      <BrandHero />
 
       {/* ═══ Dashboard مصغّر ═══ */}
       <View style={styles.statsRow}>
@@ -111,8 +127,15 @@ export default function HomeScreen({ navigation }: any) {
 
       {/* ═══ بطاقة التحليل ═══ */}
       <View style={styles.card}>
-        <Text style={styles.label}>👤 اكتشف خريطة وعيك. أدخل اسمك:</Text>
+        <TeaserLine />
+        <Text style={styles.label}>👤 أدخل اسمك لتبدأ رحلة الاكتشاف:</Text>
+        {lens && (
+          <Text style={styles.lensHint}>
+            عدسة القراءة: {LENS_TITLE[lens]} — أدخل الاسم ثم اضغط «حلّل الآن»
+          </Text>
+        )}
         <TextInput
+          ref={inputRef}
           style={styles.input}
           value={name}
           onChangeText={setName}
@@ -158,6 +181,12 @@ export default function HomeScreen({ navigation }: any) {
         </View>
         <Text style={styles.assistantArrow}>‹</Text>
       </TouchableOpacity>
+
+      {/* ═══ الأقسام الأربعة ═══ */}
+      <LensGrid onSelect={onLensSelect} />
+
+      {/* ═══ للأفراد / للمؤسسات ═══ */}
+      <AudienceCard onStart={onAudienceStart} />
 
       {/* ═══ آخر التقارير ═══ */}
       {recent.length > 0 && (
@@ -215,11 +244,8 @@ export default function HomeScreen({ navigation }: any) {
         </TouchableOpacity>
       </View>
 
-      <DailyCuriosity />
-      <FourFields />
-      <AudienceSection onCompare={() => navigation.navigate('Compare')} />
-
-      <Text style={styles.footer}>© 2026 — الجفر التراثي الذكي</Text>
+      <BrandFooter />
+      <Text style={styles.footer}>© 2026 — الجفر التراثي الذكي · v1.0.0</Text>
     </ScrollView>
   );
 }
@@ -261,6 +287,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#27ae60', padding: 16, borderRadius: 12, alignItems: 'center',
   },
   primaryBtnText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  lensHint: { color: '#d4af37', fontSize: 12, lineHeight: 19, marginBottom: 8, textAlign: 'right', writingDirection: 'rtl' },
 
   assistantBtn: {
     flexDirection: 'row-reverse', alignItems: 'center', gap: 12,

@@ -37,8 +37,14 @@ const KEY_STORE: Record<AIProvider, string> = {
 const PROVIDER_STORE = 'llm_provider';
 const OPT_IN_STORE = 'ai_opt_in';
 
-const REQUEST_TIMEOUT_MS = 12000;
-const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-flash-latest'];
+const REQUEST_TIMEOUT_MS = 15000;
+// احتياطي عند تعذّر جلب قائمة النماذج. (gemini-2.0-* أُوقفت في مارس 2026)
+const FALLBACK_GEMINI_MODELS = [
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-flash-lite-latest',
+  'gemini-flash-latest',
+];
 const OPENAI_MODEL = 'gpt-4o-mini';
 
 const SYSTEM_PROMPT = [
@@ -151,6 +157,42 @@ export function buildSafePayload(profile: ReflectiveProfile): string {
 
 // ───────────────────────── الاتصال الآمن ─────────────────────────
 
+/** خطأ من المزود مع رمز الحالة ونص السبب (بعد إزالة أي مفاتيح منه) */
+export class AIHttpError extends Error {
+  status: number;
+  code: string;
+  detail: string;
+  constructor(provider: string, status: number, code = '', detail = '') {
+    super(`${provider}_http_${status}`);
+    this.status = status;
+    this.code = code;
+    this.detail = detail;
+  }
+}
+
+function scrub(t: string): string {
+  return t
+    .replace(/AIza[0-9A-Za-z_\-]{20,}/g, '[key]')
+    .replace(/sk-[0-9A-Za-z_\-]{10,}/g, '[key]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 200);
+}
+
+async function httpError(provider: string, res: Response): Promise<AIHttpError> {
+  let code = '';
+  let detail = '';
+  try {
+    const j: any = await res.json();
+    const e = j?.error ?? j;
+    code = String(e?.status ?? e?.code ?? e?.type ?? '');
+    detail = scrub(String(e?.message ?? ''));
+  } catch {
+    /* لا نص */
+  }
+  return new AIHttpError(provider, res.status, code, detail);
+}
+
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -161,9 +203,53 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
   }
 }
 
+let geminiModelCache: { key: string; models: string[]; at: number } | null = null;
+
+function modelVersion(n: string): number {
+  const m = n.match(/(\d+(?:\.\d+)?)/);
+  return m ? parseFloat(m[1]) : 0;
+}
+
+/** النماذج المتاحة فعلاً لهذا المفتاح (flash فقط، الأخف أولاً لأن حصتها المجانية أكبر). */
+async function geminiCandidates(key: string): Promise<string[]> {
+  if (geminiModelCache && geminiModelCache.key === key && Date.now() - geminiModelCache.at < 30 * 60 * 1000) {
+    return geminiModelCache.models;
+  }
+  try {
+    const res = await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+      headers: { 'x-goog-api-key': key },
+    });
+    if (res.status === 400 || res.status === 401 || res.status === 403) throw await httpError('gemini', res);
+    if (res.ok) {
+      const j: any = await res.json();
+      const names: string[] = (j?.models ?? [])
+        .filter((m: any) => (m?.supportedGenerationMethods ?? []).includes('generateContent'))
+        .map((m: any) => String(m.name).replace(/^models\//, ''));
+      const usable = names
+        .filter((n) => /flash/i.test(n))
+        .filter((n) => !/(preview|exp|tts|image|live|audio|thinking|robotics|computer|embedding|8b|learnlm|gemma)/i.test(n))
+        .filter((n) => !/(^|-)2\.0(-|$)|1\.5/.test(n));
+      usable.sort((a, b) => {
+        const la = /lite/i.test(a) ? 0 : 1;
+        const lb = /lite/i.test(b) ? 0 : 1;
+        if (la !== lb) return la - lb;
+        return modelVersion(b) - modelVersion(a);
+      });
+      if (usable.length) {
+        geminiModelCache = { key, models: usable.slice(0, 5), at: Date.now() };
+        return geminiModelCache.models;
+      }
+    }
+  } catch (e) {
+    if (e instanceof AIHttpError) throw e; // مفتاح مرفوض
+  }
+  return FALLBACK_GEMINI_MODELS;
+}
+
 async function callGemini(key: string, userPrompt: string): Promise<string> {
-  let lastStatus = 0;
-  for (const model of GEMINI_MODELS) {
+  const models = await geminiCandidates(key);
+  let last: AIHttpError | null = null;
+  for (const model of models) {
     const res = await fetchWithTimeout(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
@@ -176,15 +262,18 @@ async function callGemini(key: string, userPrompt: string): Promise<string> {
         }),
       },
     );
-    lastStatus = res.status;
-    if (res.status === 404) continue; // نموذج غير متاح → جرّب التالي
-    if (!res.ok) throw new Error(`gemini_http_${res.status}`);
-    const data: any = await res.json();
-    const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error('gemini_empty');
-    return text;
+    if (res.ok) {
+      const data: any = await res.json();
+      const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) return text;
+      continue; // رد فارغ (حجب/سلامة) → جرّب غيره
+    }
+    last = await httpError('gemini', res);
+    // نموذج غير متاح أو حصته منتهية أو ضغط على الخادم ← جرّب النموذج التالي
+    if ([404, 429, 500, 503].includes(res.status)) continue;
+    throw last;
   }
-  throw new Error(`gemini_no_model_${lastStatus}`);
+  throw last ?? new AIHttpError('gemini', 0, 'NO_MODEL', 'لا يوجد نموذج متاح');
 }
 
 async function callOpenAI(key: string, userPrompt: string): Promise<string> {
@@ -201,11 +290,35 @@ async function callOpenAI(key: string, userPrompt: string): Promise<string> {
       ],
     }),
   });
-  if (!res.ok) throw new Error(`openai_http_${res.status}`);
+  if (!res.ok) throw await httpError('openai', res);
   const data: any = await res.json();
   const text: string | undefined = data?.choices?.[0]?.message?.content;
-  if (!text) throw new Error('openai_empty');
+  if (!text) throw new AIHttpError('openai', 0, 'EMPTY', 'رد فارغ');
   return text;
+}
+
+/** يحوّل خطأ المزود إلى رسالة عربية مفهومة + السبب التقني المختصر */
+export function explainAIError(provider: AIProvider, e: any): string {
+  if (!(e instanceof AIHttpError)) {
+    return e?.name === 'AbortError'
+      ? 'انتهت مهلة الاتصال. تأكد من الإنترنت وأعد المحاولة.'
+      : 'تعذر الاتصال بالإنترنت. تأكد من الشبكة.';
+  }
+  const tech = `\n(${e.status}${e.code ? ' ' + e.code : ''}${e.detail ? ' — ' + e.detail : ''})`;
+  const low = `${e.code} ${e.detail}`.toLowerCase();
+  if (e.status === 400 && /api key/.test(low)) return 'المفتاح غير صحيح. انسخه من جديد.' + tech;
+  if (e.status === 401 || e.status === 403) return 'المفتاح مرفوض أو غير مفعّل لهذه الخدمة.' + tech;
+  if (e.status === 429) {
+    if (provider === 'openai' && /quota|billing|credit/.test(low)) {
+      return 'رصيد حسابك في OpenAI غير كافٍ. أضف رصيداً من لوحة OpenAI ثم أعد المحاولة.' + tech;
+    }
+    if (/limit:\s*0/.test(low)) {
+      return 'هذا المفتاح لا يملك حصة مجانية لهذا النموذج. أنشئ مفتاحاً جديداً من aistudio.google.com/apikey في مشروع جديد، أو فعّل الفوترة.' + tech;
+    }
+    return 'استنفدت حصة المزود (دقيقة أو يوم). انتظر قليلاً ثم أعد المحاولة، أو استخدم مفتاحاً آخر.' + tech;
+  }
+  if (e.status === 404) return 'النموذج غير متاح لهذا المفتاح.' + tech;
+  return 'تعذر إكمال الطلب لدى المزود.' + tech;
 }
 
 /** تنظيف المخرجات: حواجز أخلاقية ثم فلتر المحتوى الطبي. يرجع null إن لم تصلح. */
@@ -229,12 +342,9 @@ export async function testAIConnection(): Promise<{ ok: boolean; message: string
     const probe = 'اكتب كلمة واحدة: جاهز';
     if (provider === 'gemini') await callGemini(key, probe);
     else await callOpenAI(key, probe);
-    return { ok: true, message: 'الاتصال يعمل' };
+    return { ok: true, message: 'الاتصال يعمل ✓' };
   } catch (e: any) {
-    const m = String(e?.message ?? '');
-    if (m.endsWith('_401') || m.endsWith('_403')) return { ok: false, message: 'المفتاح مرفوض' };
-    if (m.endsWith('_429')) return { ok: false, message: 'تم تجاوز الحد المسموح لدى المزود' };
-    return { ok: false, message: 'تعذر الاتصال. تأكد من الإنترنت' };
+    return { ok: false, message: explainAIError(provider, e) };
   }
 }
 

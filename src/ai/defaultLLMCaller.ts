@@ -7,10 +7,10 @@ const PROVIDER = 'llm_provider';
 const OPT_IN = 'ai_opt_in';
 
 const GEMINI_MODELS = [
-  'gemini-2.0-flash',
-  'gemini-2.0-flash-exp',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-flash-lite-latest',
   'gemini-flash-latest',
-  'gemini-1.5-flash-002',
 ];
 
 const GROQ_MODELS = [

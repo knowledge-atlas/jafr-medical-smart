@@ -124,10 +124,10 @@ export class LLMBridge {
     userPrompt: string
   ): Promise<{ answer: string; tokensUsed?: number }> {
     const MODELS = [
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-exp',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-flash-lite-latest',
       'gemini-flash-latest',
-      'gemini-1.5-flash-002',
     ];
 
     const body = {

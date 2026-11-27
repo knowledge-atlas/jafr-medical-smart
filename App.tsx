@@ -20,6 +20,8 @@ import PaywallScreen from './src/screens/PaywallScreen';
 import OwnerUnlockScreen from './src/screens/OwnerUnlockScreen';
 import { importExternalToKB } from './src/kb/importers/externalImporters';
 import { CAIRO_FONTS, applyGlobalFont } from './src/theme/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BOTTOM_INSET } from './src/theme/insets';
 
 import HomeScreen from './src/screens/HomeScreen';
 import ReportScreen from './src/screens/ReportScreen';
@@ -75,6 +77,8 @@ function PremiumGuard({ children, title }: any) {
 const TAB_ICON = (name: any) => ({ color, size }: any) => <Ionicons name={name} size={size} color={color} />;
 
 function MainTabs() {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, BOTTOM_INSET);
   return (
     <Tab.Navigator
       initialRouteName="HomeTab"
@@ -89,8 +93,8 @@ function MainTabs() {
         tabBarStyle: {
           backgroundColor: '#0f2438',
           borderTopColor: '#1a3b5d',
-          height: 64,
-          paddingBottom: 8,
+          height: 64 + bottomInset,
+          paddingBottom: 8 + bottomInset,
           paddingTop: 4,
           flexDirection: 'row-reverse',
         },
@@ -186,10 +190,12 @@ export default function App() {
 
   if (consented === false) {
     return (
-      <ConsentScreen
-        onAccept={handleAccept}
-        onDecline={handleDecline}
-      />
+      <View style={{ flex: 1, backgroundColor: '#0a1628', paddingBottom: BOTTOM_INSET }}>
+        <ConsentScreen
+          onAccept={handleAccept}
+          onDecline={handleDecline}
+        />
+      </View>
     );
   }
 
@@ -200,6 +206,7 @@ export default function App() {
       <NavigationContainer>
       <Stack.Navigator
         screenOptions={({ navigation }) => ({
+          cardStyle: { paddingBottom: BOTTOM_INSET },
           headerStyle: { backgroundColor: '#1a3b5d' },
           headerTintColor: '#ffffff',
           headerTitleStyle: { fontWeight: 'bold' },
@@ -214,7 +221,7 @@ export default function App() {
           ),
         })}
       >
-        <Stack.Screen name="Main" options={{ headerShown: false }}>
+        <Stack.Screen name="Main" options={{ headerShown: false, cardStyle: { paddingBottom: 0 } }}>
           {() => <MainTabs />}
         </Stack.Screen>
         <Stack.Screen name="Report" options={{ title: 'التقرير' }}>

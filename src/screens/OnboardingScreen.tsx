@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
+import { BRAND, LENSES, AUDIENCES } from '../brand/marketing';
+import { BOTTOM_INSET, TOP_INSET } from '../theme/insets';
 
 const { width } = Dimensions.get('window');
 const ONBOARDING_KEY = 'onboarding_completed_v1';
@@ -11,26 +13,26 @@ export const ONBOARDING_STORAGE_KEY = ONBOARDING_KEY;
 const SLIDES = [
   {
     icon: '🪞',
-    title: 'اعرف نفسك... وافهم من حولك.',
-    body: 'هل تعرف حقًا ما وراء الشخصية؟\nكل إنسان عالم مختلف... حان وقت اكتشافه!',
+    title: BRAND.identity,
+    body: `${BRAND.teaser}\n${BRAND.support}`,
     color: '#d4af37',
   },
   {
     icon: '🧭',
-    title: 'أربعة أبعاد للاكتشاف',
-    body: '🧠 الشخصية: اكتشف النمط الذي يميزك.\n💡 المهارات: ما الذي تتقنه ولم تكتشف قيمته بعد؟\n💬 التواصل: افهم الاختلاف... واكتشف مفاتيح التواصل.\n👑 القيادة: هل تعرف القائد الذي بداخلك؟',
+    title: BRAND.fourDims.replace(':', ''),
+    body: LENSES.map((l) => `${l.title}: ${l.dimension}`).join('\n'),
     color: '#3498db',
   },
   {
-    icon: '🧠',
-    title: 'من اسمك تبدأ الرحلة',
-    body: 'قراءة رمزية تراثية بـ12 محوراً تأملياً، وتقرير من 18 قسماً، مع التوافق والتقويم الزمني والقراءة المهنية.\nللأفراد والمؤسسات: اكتشف ما يميزك، واكتشف ما يميز أفراد فريقك.',
+    icon: '👥',
+    title: 'هل تعرف فريقك كما ينبغي؟',
+    body: `${AUDIENCES.organizations.body}\n${AUDIENCES.organizations.title}.`,
     color: '#27ae60',
   },
   {
     icon: '🛡️',
-    title: 'خصوصيتك أولاً',
-    body: 'التحليل الأساسي يعمل على جهازك دون إنترنت، والذكاء الاصطناعي اختياري ومعطّل افتراضياً.\nالتطبيق مرآة للتأمل لا قاضٍ: اقرأه كخريطة لا كحكم نهائي.\nاكتشف. افهم. طوّر.',
+    title: 'خصوصية كاملة',
+    body: 'القراءة الأساسية تعمل على جهازك دون إنترنت، ولا نتتبعك. التطبيق مرآة للتأمل لا قاضٍ — اقرأه كخريطة لا كحكم نهائي.\n' + BRAND.closing,
     color: '#e74c3c',
   },
 ];
@@ -115,7 +117,7 @@ export default function OnboardingScreen({ onDone }: { onDone: () => void }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0a1628' },
   skipBtn: {
-    position: 'absolute', top: 50, left: 20, zIndex: 10,
+    position: 'absolute', top: Math.max(50, TOP_INSET + 16), left: 20, zIndex: 10,
     paddingVertical: 8, paddingHorizontal: 14,
     backgroundColor: '#1a3b5d', borderRadius: 20,
   },
@@ -141,7 +143,7 @@ const styles = StyleSheet.create({
 
   nextBtn: {
     flexDirection: 'row-reverse',
-    marginHorizontal: 30, marginBottom: 40,
+    marginHorizontal: 30, marginBottom: 40 + BOTTOM_INSET,
     paddingVertical: 16, borderRadius: 30,
     alignItems: 'center', justifyContent: 'center', gap: 10,
   },
