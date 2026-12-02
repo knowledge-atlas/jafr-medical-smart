@@ -8,7 +8,7 @@ import { reportsStorage, SavedReport } from '../storage/reportsStorage';
 import { analyzeName } from '../application/di';
 import { freeTrial } from '../monetization/freeTrial';
 import { ContextMode } from '../ai/ContextAwarePrompter';
-import { BrandHero, TeaserLine, LensGrid, AudienceCard, BrandFooter } from '../components/brand/BrandBlocks';
+import { BrandHero, TeaserLine, LensGrid, AudienceCard, StoryTeaser, BrandFooter } from '../components/brand/BrandBlocks';
 import { Lens, LENS_TITLE } from '../brand/marketing';
 
 const MODES: Array<{ id: ContextMode; label: string; icon: string }> = [
@@ -181,6 +181,9 @@ export default function HomeScreen({ navigation }: any) {
         </View>
         <Text style={styles.assistantArrow}>‹</Text>
       </TouchableOpacity>
+
+      {/* ═══ قصة التطبيق ═══ */}
+      <StoryTeaser onMore={() => navigation.navigate('About')} />
 
       {/* ═══ الأقسام الأربعة ═══ */}
       <LensGrid onSelect={onLensSelect} />

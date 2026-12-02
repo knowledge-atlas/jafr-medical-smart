@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_DISCLOSURE_LONG, getAIStatus } from '../services/AIIntegration';
-import { BrandHero, CoreMessage, LensDetails, AudienceCard, WhyStart, BrandFooter } from '../components/brand/BrandBlocks';
+import { BrandHero, StoryFull, CoreMessage, LensDetails, AudienceCard, WhyStart, BrandFooter } from '../components/brand/BrandBlocks';
 
 export default function AboutScreen({ navigation }: any) {
   const [aiOn, setAiOn] = useState(false);
@@ -19,6 +19,7 @@ export default function AboutScreen({ navigation }: any) {
         <Text style={styles.heroVersion}>الإصدار 1.0.0</Text>
       </View>
       <BrandHero />
+      <StoryFull />
       <CoreMessage />
       <LensDetails />
       <AudienceCard />

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { STORY } from '../../brand/story';
 import { BRAND, LENSES, AUDIENCES, TEASERS, ORG_PHRASES, WHY_START, Lens, AudienceId } from '../../brand/marketing';
 
 const rtl = { textAlign: 'right', writingDirection: 'rtl' } as const;
@@ -83,6 +84,73 @@ export const AudienceCard = React.memo(function AudienceCard({
       {onStart && (
         <TouchableOpacity style={s.audBtn} onPress={() => onStart(aud)} accessibilityRole="button">
           <Text style={s.audBtnText}>{a.cta}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+});
+
+/** قصة التطبيق كاملة — النص التعريفي المعتمد (حرفياً) */
+export const StoryFull = React.memo(function StoryFull() {
+  return (
+    <View style={s.block}>
+      <Text style={[s.storyTagline, center]}>{STORY.tagline}</Text>
+
+      {STORY.intro.map((t, i) => (
+        <Text
+          key={i}
+          style={[
+            s.storyP,
+            rtl,
+            (i === 0 || i === 3) && s.storyLead, // السؤال الافتتاحي و«ولا تتوقف...»
+          ]}
+        >
+          {t}
+        </Text>
+      ))}
+
+      <Text style={[s.storyH, rtl]}>{STORY.discoverTitle}</Text>
+      {STORY.discover.map((t, i) => {
+        const k = t.indexOf(':');
+        const label = k > 0 ? t.slice(0, k + 1) : '';
+        const rest = k > 0 ? t.slice(k + 1) : t;
+        return (
+          <View key={i} style={s.whyRow}>
+            <View style={s.whyDot} />
+            <Text style={[s.storyP, rtl, { flex: 1, marginBottom: 6 }]}>
+              {label ? <Text style={s.storyLabel}>{label}</Text> : null}
+              {rest}
+            </Text>
+          </View>
+        );
+      })}
+
+      <Text style={[s.storyH, rtl]}>{STORY.originTitle}</Text>
+      <Text style={[s.storyP, rtl]}>{STORY.verseIntro}</Text>
+      <View style={s.verseBox}>
+        <Text style={[s.verse, center]}>{STORY.verse}</Text>
+      </View>
+      {STORY.origin.map((t, i) => (
+        <Text key={i} style={[s.storyP, rtl]}>{t}</Text>
+      ))}
+
+      <Text style={[s.storyLead, s.storyP, center, { marginTop: 6 }]}>{STORY.closing}</Text>
+      <Text style={[s.storyFooterName, center]}>{STORY.footerName}</Text>
+      <Text style={[s.storyFooterLine, center]}>{STORY.footerLine}</Text>
+    </View>
+  );
+});
+
+/** بطاقة مختصرة في الرئيسية تقود لقراءة القصة كاملة */
+export const StoryTeaser = React.memo(function StoryTeaser({ onMore }: { onMore?: () => void }) {
+  return (
+    <View style={s.block}>
+      <Text style={[s.storyTagline, center]}>{STORY.tagline}</Text>
+      <Text style={[s.storyP, rtl, s.storyLead]}>{STORY.intro[0]}</Text>
+      <Text style={[s.storyP, rtl]}>{STORY.closing}</Text>
+      {onMore && (
+        <TouchableOpacity style={s.audBtn} onPress={onMore} accessibilityRole="button">
+          <Text style={s.audBtnText}>{STORY.originTitle} ‹</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -177,6 +245,15 @@ const s = StyleSheet.create({
   audBtn: { marginTop: 12, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: '#d4af37', alignItems: 'center' },
   audBtnText: { color: '#d4af37', fontWeight: 'bold', fontSize: 13 },
 
+  storyTagline: { color: '#d4af37', fontSize: 18, fontWeight: 'bold', lineHeight: 30, marginBottom: 14 },
+  storyP: { color: '#d8dee6', fontSize: 14, lineHeight: 25, marginBottom: 12 },
+  storyLead: { color: '#ffffff', fontWeight: 'bold', fontSize: 15 },
+  storyH: { color: '#d4af37', fontSize: 16, fontWeight: 'bold', marginTop: 8, marginBottom: 10 },
+  storyLabel: { color: '#ffffff', fontWeight: 'bold' },
+  verseBox: { backgroundColor: 'rgba(212, 175, 55, 0.10)', borderRadius: 12, borderWidth: 1, borderColor: '#d4af37', paddingVertical: 16, paddingHorizontal: 12, marginBottom: 14 },
+  verse: { color: '#f0e0a0', fontSize: 20, lineHeight: 38, fontWeight: 'bold' },
+  storyFooterName: { color: '#d4af37', fontSize: 15, fontWeight: 'bold', marginTop: 10 },
+  storyFooterLine: { color: '#9fb0c3', fontSize: 12, marginTop: 4 },
   detailQuestion: { color: '#ffffff', fontSize: 15, fontWeight: 'bold', lineHeight: 24, marginVertical: 6 },
   whyRow: { flexDirection: 'row-reverse', alignItems: 'flex-start', marginBottom: 6 },
   whyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#d4af37', marginTop: 9, marginHorizontal: 8 },

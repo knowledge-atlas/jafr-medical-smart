@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Dimensions, ScrollView } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { BRAND, LENSES, AUDIENCES } from '../brand/marketing';
+import { STORY } from '../brand/story';
 import { BOTTOM_INSET, TOP_INSET } from '../theme/insets';
 
 const { width } = Dimensions.get('window');
@@ -16,6 +17,12 @@ const SLIDES = [
     title: BRAND.identity,
     body: `${BRAND.teaser}\n${BRAND.support}`,
     color: '#d4af37',
+  },
+  {
+    icon: '🔎',
+    title: STORY.tagline,
+    body: `${STORY.intro[0]}\n\n${STORY.closing}`,
+    color: '#9b59b6',
   },
   {
     icon: '🧭',
