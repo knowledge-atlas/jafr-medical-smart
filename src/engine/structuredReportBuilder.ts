@@ -158,7 +158,7 @@ export const buildStructuredReport = (
 
   md.push('# التقرير الجفري القياسي');
   md.push('');
-  md.push('> **نظام الجفر الطبي الذكي — ميزان المرآة الذكي**');
+  md.push('> **الجفر التراثي الذكي — ميزان المرآة الذكي**');
   md.push('>');
   md.push('> ' + SYSTEM_OVERVIEW.split('\n').join('\n> '));
   md.push('');
@@ -171,7 +171,7 @@ export const buildStructuredReport = (
   md.push('');
   md.push(markdownTable(['الحقل', 'القيمة'], [
     ['المعرّف', reportId],
-    ['العنوان', 'نظام الجفر الطبي الذكي — ميزان المرآة الذكي'],
+    ['العنوان', 'الجفر التراثي الذكي — ميزان المرآة الذكي'],
     ['الاسم', name],
     ['تاريخ التقرير الأصلي', dateArabic],
     ['التاريخ المعياري', dateISO],
@@ -462,7 +462,7 @@ export const buildStructuredReport = (
     console.warn('⚠️ فشل قسم الموسوعة:', e?.message);
   }
 
-  md.push('🔗 **نظام الجفر الطبي الذكي — الإصدار 3.0**');
+  md.push('🔗 **الجفر التراثي الذكي — الإصدار 3.0**');
   md.push('');
   md.push(`*تاريخ الإصدار: ${dateArabic}*`);
 

@@ -4,6 +4,7 @@ import { useDirection } from './DirectionContext';
 import { parseMarkdown } from './markdownParser';
 import type { MdBlock } from './markdownParser';
 import { humanizeIds } from './displayText';
+import { polishReportText } from './textPolish';
 import { RichText } from '../components/report/RichText';
 
 /**
@@ -15,7 +16,7 @@ import { RichText } from '../components/report/RichText';
  */
 export const EnrichedMarkdownText = React.memo(function EnrichedMarkdownText({ markdown }: any) {
   const { isRTL } = useDirection();
-  const blocks = useMemo(() => parseMarkdown(humanizeIds(markdown ?? '')), [markdown]);
+  const blocks = useMemo(() => parseMarkdown(humanizeIds(polishReportText(markdown ?? ''))), [markdown]);
   if (!blocks.length) return null;
 
   const rowDir = isRTL ? ('row-reverse' as const) : ('row' as const);
